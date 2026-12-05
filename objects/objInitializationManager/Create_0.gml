@@ -45,4 +45,4 @@ if (!instance_exists(objBloodSurfaceManager))
 }
 
 // 3. Уходим в игровую комнату
-room_goto(Room1);
+room_goto(global.startup_room);

@@ -1,6 +1,6 @@
 
 /// @function scrEditorHistoryTileOperationCapture(_cell_x, _cell_y)
-/// @description Сохраняет исходное состояние клетки один раз.
+/// @description Сохраняет исходное состояние клетки один раз через быстрый поиск.
 
 function scrEditorHistoryTileOperationCapture(_cell_x, _cell_y)
 {
@@ -18,14 +18,24 @@ function scrEditorHistoryTileOperationCapture(_cell_x, _cell_y)
     if (_layer_index < 0 || _layer_index >= array_length(_browser.tile_layers))
         return false;
 
-    // Проверяем, не захватывали ли клетку ранее
-    for (var i = 0; i < array_length(_workspace.tile_history_cells); i++)
-    {
-        var _cell = _workspace.tile_history_cells[i];
+    // === ПРОВЕРКА КООРДИНАТ ===
 
-        if (_cell.x == _cell_x && _cell.y == _cell_y)
-            return true;
-    }
+    if (_cell_x < 0 || _cell_y < 0)
+        return false;
+
+    if (!ds_exists(_workspace.tile_history_lookup, ds_type_grid))
+        return false;
+
+    if (_cell_x >= ds_grid_width(_workspace.tile_history_lookup) ||
+        _cell_y >= ds_grid_height(_workspace.tile_history_lookup))
+        return false;
+
+    // === ПРОВЕРКА ПОВТОРНОГО СОХРАНЕНИЯ ===
+
+    if (ds_grid_get(_workspace.tile_history_lookup, _cell_x, _cell_y) == 1)
+        return true;
+
+    // === СОХРАНЕНИЕ ИСХОДНОГО СОСТОЯНИЯ ===
 
     var _snapshot = scrEditorHistoryCaptureTileCell(
         _layer_index,
@@ -42,6 +52,9 @@ function scrEditorHistoryTileOperationCapture(_cell_x, _cell_y)
         before: _snapshot.tile_data,
         after: []
     });
+
+    // Помечаем клетку как сохранённую
+    ds_grid_set(_workspace.tile_history_lookup, _cell_x, _cell_y, 1);
 
     return true;
 }

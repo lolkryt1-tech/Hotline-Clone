@@ -46,32 +46,59 @@ selected_tile_x = -1;
 selected_tile_y = -1;
 selected_tile_index = -1;
 
-// === BUILD: TILESETS ===
-tileset_ids = [
-    tlRugs,
-    tlTiles,
-    tlFloors
+// === BUILD: TILESET DEFINITIONS ===
+tileset_definitions = [
+    {
+        tileset: tlFloors,
+        sprite: sprFloors,
+        depth_offset: -2,
+        tilemap_order: 0
+    },
+    {
+        tileset: tlRugs,
+        sprite: sprRugs,
+        depth_offset: -1,
+        tilemap_order: 1
+    },
+    {
+        tileset: tlTiles,
+        sprite: sprTiles,
+        depth_offset: -0,
+        tilemap_order: 2
+    },
+	{
+        tileset: tlEdges,
+        sprite: sprEdges,
+        depth_offset:  1,
+        tilemap_order: 3
+    }
 ];
 
+// === BUILD: TILESET DATA ===
+
+tileset_ids = [];
 tileset_names = [];
+tileset_sprite_ids = [];
 
-for (var i = 0; i < array_length(tileset_ids); i++)
+for (var i = 0; i < array_length(tileset_definitions); i++)
 {
-    array_push(tileset_names, tileset_get_name(tileset_ids[i]));
-}
+    var _definition = tileset_definitions[i];
 
-// === BUILD: TILESET SPRITES ===
-tileset_sprite_ids = [
-    sprRugs,
-    sprTiles,
-    sprFloors
-];
+    array_push(tileset_ids, _definition.tileset);
+    array_push(tileset_names, tileset_get_name(_definition.tileset));
+    array_push(tileset_sprite_ids, _definition.sprite);
+}
 
 // === ВЫБРАННЫЙ TILESET ===
 selected_tileset_index = 0;
 selected_tileset = array_length(tileset_names) > 0 ? tileset_names[0] : "";
 selected_tileset_sprite = array_length(tileset_sprite_ids) > 0 ? tileset_sprite_ids[0] : -1;
 tileset_dropdown_open = false;
+
+// === ТРАНСФОРМАЦИЯ ТАЙЛА ===
+tile_transform_flip = false;
+tile_transform_mirror = false;
+tile_transform_rotation = 0;
 
 // === BUILD: TILESET INFO ===
 tileset_index = array_length(tileset_ids) > 0 ? tileset_ids[0] : -1;
@@ -88,12 +115,13 @@ tileset_texel_height = tileset_texture != -1 ? texture_get_texel_height(tileset_
 // === BUILD: TILE LAYERS ===
 
 tile_layers = [
-    {name: "Tile Layer 1", visible: true, locked: false, tilemaps: []},
-    {name: "Tile Layer 2", visible: true, locked: false, tilemaps: []}
+    {uid: 1, name: "Tiles", visible: true, locked: false, tilemaps: []},
+    {uid: 2, name: "Edges", visible: true, locked: false, tilemaps: []}
 ];
 
-active_layer = 0;
+next_layer_uid = 3;
 
+active_layer = 0;
 
 
 // === РАЗМЕРЫ TILEMAP ===
@@ -114,77 +142,41 @@ else
 
 
     // === СОЗДАНИЕ TILEMAP ===
-
     for (var i = 0; i < array_length(tile_layers); i++)
     {
         var _base_depth = -101 - i * 4;
 
-        // FLOOR
-        var _floor_layer = layer_create(
-            _base_depth,
-            "Editor_TL" + string(i + 1) + "_Floors"
-        );
+        tile_layers[i].tilemaps = array_create(array_length(tileset_definitions));
 
-        var _floor_map = layer_tilemap_create(
-            _floor_layer,
-            _floor_origin_x,
-            _floor_origin_y,
-            tlFloors,
-            _map_width,
-            _map_height
-        );
+        for (var j = 0; j < array_length(tileset_definitions); j++)
+        {
+            var _definition = tileset_definitions[j];
 
-        // TILES
-        var _tiles_layer = layer_create(
-            _base_depth - 1,
-            "Editor_TL" + string(i + 1) + "_Tiles"
-        );
+            var _tileset_name = tileset_get_name(_definition.tileset);
+            var _layer_depth = _base_depth + _definition.depth_offset;
 
-        var _tiles_map = layer_tilemap_create(
-            _tiles_layer,
-            _floor_origin_x,
-            _floor_origin_y,
-            tlTiles,
-            _map_width,
-            _map_height
-        );
+            var _editor_layer = layer_create(
+                _layer_depth,
+                "Editor_TL" + string(i + 1) + "_" + _tileset_name
+            );
 
-        // RUGS
-        var _rugs_layer = layer_create(
-            _base_depth - 2,
-            "Editor_TL" + string(i + 1) + "_Rugs"
-        );
+            var _tilemap = layer_tilemap_create(
+                _editor_layer,
+                _floor_origin_x,
+                _floor_origin_y,
+                _definition.tileset,
+                _map_width,
+                _map_height
+            );
 
-        var _rugs_map = layer_tilemap_create(
-            _rugs_layer,
-            _floor_origin_x,
-            _floor_origin_y,
-            tlRugs,
-            _map_width,
-            _map_height
-        );
-
-        // СОХРАНЯЕМ TILEMAP В ЛОГИЧЕСКОМ СЛОЕ
-        tile_layers[i].tilemaps = [
-            {
-                tileset: tlFloors,
-                layer_id: _floor_layer,
-                tilemap_id: _floor_map
-            },
-            {
-                tileset: tlTiles,
-                layer_id: _tiles_layer,
-                tilemap_id: _tiles_map
-            },
-            {
-                tileset: tlRugs,
-                layer_id: _rugs_layer,
-                tilemap_id: _rugs_map
-            }
-        ];
+            tile_layers[i].tilemaps[_definition.tilemap_order] = {
+                tileset: _definition.tileset,
+                layer_id: _editor_layer,
+                tilemap_id: _tilemap
+            };
+        }
     }
 }
-
 
 
 // === ПРОКРУТКА TILE LAYERS ===

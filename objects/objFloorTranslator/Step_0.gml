@@ -124,23 +124,43 @@ if (transition_started)
 {
     if (objEffector.fade_darkness >= 1.0)
     {
-        if (target_room != noone && room_exists(target_room))
+        if (editor_mode)
         {
-            // Сохраняем игру
-            scrSaveGame();
+            // === ПЕРЕХОД В РЕЖИМЕ РЕДАКТОРА ===
 
-            // Перелистываем этаж
-            global.current_level.current_floor = target_floor_index;
+            if (scrGameRoomSwitch(target_room_id))
+            {
+                global.next_player_x = target_Px;
+                global.next_player_y = target_Py;
 
-            // Координаты следующей комнаты
-            global.next_player_x = target_x;
-            global.next_player_y = target_y;
+                global.next_effector_x = target_Ex;
+                global.next_effector_y = target_Ey;
 
-            global.next_effector_x = target_x;
-            global.next_effector_y = target_y;
-				
-            // Совершаем переход
-            room_goto(target_room);
+                room_goto(rmLevelEditorGamePlay);
+            }
+        }
+        else
+        {
+            // === ОБЫЧНЫЙ ИГРОВОЙ ПЕРЕХОД ===
+
+            if (target_room != noone && room_exists(target_room))
+            {
+                // Сохраняем игру
+                scrSaveGame();
+
+                // Перелистываем этаж
+                global.current_level.current_floor = target_floor_index;
+
+                // Координаты следующей комнаты
+                global.next_player_x = target_x;
+                global.next_player_y = target_y;
+
+                global.next_effector_x = target_x;
+                global.next_effector_y = target_y;
+
+                // Совершаем переход
+                room_goto(target_room);
+            }
         }
     }
 }

@@ -1,3 +1,5 @@
+instance_create_layer(objEffector.x, objEffector.y, "Instances", objEnemyColombian);
+
 /*
 repeat (2 + random(2))
 {

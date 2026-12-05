@@ -58,14 +58,25 @@ function scrEditorWorkspaceApplyTile(_cell_x, _cell_y, _action)
         if (_browser.selected_tile_index < 0) return false;
         if (_browser.selected_tileset_index < 0) return false;
 
-        switch (_browser.selected_tileset_index)
+        if (_browser.selected_tileset_index >= array_length(_browser.tileset_definitions))
+            return false;
+
+        // === ПОИСК TILEMAP ПО TILESET ===
+
+        var _selected_tileset = _browser.tileset_definitions[
+            _browser.selected_tileset_index
+        ].tileset;
+
+        for (var i = 0; i < _tilemap_count; i++)
         {
-            case 0: _tilemap_index = 2; break; // RUGS
-            case 1: _tilemap_index = 1; break; // TILES
-            case 2: _tilemap_index = 0; break; // FLOORS
+            if (_layer.tilemaps[i].tileset == _selected_tileset)
+            {
+                _tilemap_index = i;
+                break;
+            }
         }
 
-        if (_tilemap_index < 0 || _tilemap_index >= _tilemap_count)
+        if (_tilemap_index < 0)
             return false;
 
         var _sprite = _browser.selected_tileset_sprite;
@@ -119,6 +130,11 @@ function scrEditorWorkspaceApplyTile(_cell_x, _cell_y, _action)
                     _before.tile_data[i],
                     _tile_index
                 );
+
+                _new_data = scrEditorAssetBrowserApplyTileTransforms(
+                    _new_data,
+                    _browser
+                );
             }
 
             if (_before.tile_data[i] != _new_data)
@@ -170,6 +186,11 @@ function scrEditorWorkspaceApplyTile(_cell_x, _cell_y, _action)
 
         var _tile_data = tilemap_get(_target_map, _cell_x, _cell_y);
         _tile_data = tile_set_index(_tile_data, _tile_index);
+
+        _tile_data = scrEditorAssetBrowserApplyTileTransforms(
+            _tile_data,
+            _browser
+        );
 
         tilemap_set(_target_map, _tile_data, _cell_x, _cell_y);
     }

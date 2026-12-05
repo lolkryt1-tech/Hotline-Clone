@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scrEditorHistoryTileCellsRedo",
   "parent":{
-    "name":"ZZZLevel Editor",
-    "path":"folders/Scripts/ZZZLevel Editor/ZZZLevel Editor.yy",
+    "name":"Tiles History",
+    "path":"folders/Scripts/ZZZLevel Editor/ZZZLevel Editor/Tiles History.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

@@ -52,6 +52,11 @@ function scrEditorAssetBrowserDrawBuild()
     var _pencil_x = _x;
     var _rectangle_x = _pencil_x + _tool_size + _tool_gap;
 
+    var _flip_x = _rectangle_x + _tool_size + 24;
+    var _mirror_x = _flip_x + _tool_size + _tool_gap;
+    var _rotate_x = _mirror_x + _tool_size + _tool_gap;
+	var _reset_x = _rotate_x + _tool_size + 14;
+
     var _mouse_gui_x = device_mouse_x_to_gui(0);
     var _mouse_gui_y = device_mouse_y_to_gui(0);
 
@@ -73,7 +78,6 @@ function scrEditorAssetBrowserDrawBuild()
     draw_set_color(_color_border);
     draw_roundrect(_pencil_x, _tool_y, _pencil_x + _tool_size, _tool_y + _tool_size, true);
 
-    // Центрируем спрайт независимо от его origin
     draw_sprite(
         sprPencil,
         0,
@@ -99,7 +103,6 @@ function scrEditorAssetBrowserDrawBuild()
     draw_set_color(_color_border);
     draw_roundrect(_rectangle_x, _tool_y, _rectangle_x + _tool_size, _tool_y + _tool_size, true);
 
-    // Полностью залитый белый квадрат
     draw_set_color(c_white);
     draw_rectangle(
         _rectangle_x + 6,
@@ -109,28 +112,145 @@ function scrEditorAssetBrowserDrawBuild()
         false
     );
 
-    // === ПАЛИТРА ТАЙЛОВ ===
-    var _palette_x = _x;
-    var _palette_y = _content_top + 40;
-    var _palette_w = _w;
-    var _palette_h = window_y + window_height - 132 - _palette_y;
+    // === ТРАНСФОРМАЦИИ ТАЙЛА ===
 
-    scrEditorAssetBrowserDrawTilesetPalette(
-        _palette_x,
-        _palette_y,
-        _palette_w,
-        _palette_h,
-        _color_panel,
-        _color_border
+    // FLIP
+    var _flip_hover = point_in_rectangle(
+        _mouse_gui_x, _mouse_gui_y,
+        _flip_x, _tool_y,
+        _flip_x + _tool_size, _tool_y + _tool_size
     );
 
+    var _flip_color = _color_panel;
+
+	if (tile_transform_flip) _flip_color = _color_active;
+	else if (_flip_hover) _flip_color = _color_hover;
+
+	draw_set_color(_flip_color);
+    draw_roundrect(_flip_x, _tool_y, _flip_x + _tool_size, _tool_y + _tool_size, false);
+
+    draw_set_color(_color_border);
+    draw_roundrect(_flip_x, _tool_y, _flip_x + _tool_size, _tool_y + _tool_size, true);
+
+    draw_sprite(
+        sprFlip,
+        0,
+        _flip_x + (_tool_size - sprite_get_width(sprFlip)) * 0.5 + sprite_get_xoffset(sprFlip),
+        _tool_y + (_tool_size - sprite_get_height(sprFlip)) * 0.5 + sprite_get_yoffset(sprFlip)
+    );
+
+    // MIRROR
+    var _mirror_hover = point_in_rectangle(
+        _mouse_gui_x, _mouse_gui_y,
+        _mirror_x, _tool_y,
+        _mirror_x + _tool_size, _tool_y + _tool_size
+    );
+
+    var _mirror_color = _color_panel;
+
+	if (tile_transform_mirror) _mirror_color = _color_active;
+	else if (_mirror_hover) _mirror_color = _color_hover;
+
+	draw_set_color(_mirror_color);
+    draw_roundrect(_mirror_x, _tool_y, _mirror_x + _tool_size, _tool_y + _tool_size, false);
+
+    draw_set_color(_color_border);
+    draw_roundrect(_mirror_x, _tool_y, _mirror_x + _tool_size, _tool_y + _tool_size, true);
+
+    draw_sprite(
+        sprMirror,
+        0,
+        _mirror_x + (_tool_size - sprite_get_width(sprMirror)) * 0.5 + sprite_get_xoffset(sprMirror),
+        _tool_y + (_tool_size - sprite_get_height(sprMirror)) * 0.5 + sprite_get_yoffset(sprMirror)
+    );
+
+    // ROTATE
+    var _rotate_hover = point_in_rectangle(
+        _mouse_gui_x, _mouse_gui_y,
+        _rotate_x, _tool_y,
+        _rotate_x + _tool_size, _tool_y + _tool_size
+    );
+
+    var _rotate_color = _color_panel;
+
+	if (tile_transform_rotation == 90)
+	    _rotate_color = make_color_rgb(65, 125, 145);
+	else if (tile_transform_rotation == 180)
+	    _rotate_color = make_color_rgb(65, 95, 155);
+	else if (tile_transform_rotation == 270)
+	    _rotate_color = make_color_rgb(115, 80, 155);
+	else if (_rotate_hover)
+	    _rotate_color = _color_hover;
+
+	draw_set_color(_rotate_color);
+    draw_roundrect(_rotate_x, _tool_y, _rotate_x + _tool_size, _tool_y + _tool_size, false);
+
+    draw_set_color(_color_border);
+    draw_roundrect(_rotate_x, _tool_y, _rotate_x + _tool_size, _tool_y + _tool_size, true);
+
+    draw_sprite(
+        sprRotate,
+        0,
+        _rotate_x + (_tool_size - sprite_get_width(sprRotate)) * 0.5 + sprite_get_xoffset(sprRotate),
+        _tool_y + (_tool_size - sprite_get_height(sprRotate)) * 0.5 + sprite_get_yoffset(sprRotate)
+    );
+	
+	// === RESET ===
+	var _reset_hover = point_in_rectangle(
+	    _mouse_gui_x, _mouse_gui_y,
+	    _reset_x, _tool_y,
+	    _reset_x + _tool_size, _tool_y + _tool_size
+	);
+
+	var _reset_color = _color_panel;
+
+	if (_reset_hover)
+	    _reset_color = make_color_rgb(100, 55, 58);
+
+	draw_set_color(_reset_color);
+	draw_roundrect(
+	    _reset_x, _tool_y,
+	    _reset_x + _tool_size, _tool_y + _tool_size,
+	    false
+	);
+
+	draw_set_color(_color_border);
+	draw_roundrect(
+	    _reset_x, _tool_y,
+	    _reset_x + _tool_size, _tool_y + _tool_size,
+	    true
+	);
+
+	draw_sprite(
+	    sprReset,
+	    0,
+	    _reset_x + (_tool_size - sprite_get_width(sprReset)) * 0.5 + sprite_get_xoffset(sprReset),
+	    _tool_y + (_tool_size - sprite_get_height(sprReset)) * 0.5 + sprite_get_yoffset(sprReset)
+	);
+
     // === НИЖНИЕ ПАНЕЛИ ===
+
     var _bottom_y = window_y + window_height - 112;
     var _tileset_w = _w * 0.38;
     var _layers_x = _x + _tileset_w + 10;
     var _layers_w = _w - _tileset_w - 10;
+	
+	// === TILESET PALETTE ===
+
+	var _palette_y = _content_top + 40;
+	var _palette_h = _bottom_y - _palette_y - 8;
+
+	scrEditorAssetBrowserDrawTilesetPalette(
+	    _x,
+	    _palette_y,
+	    _w,
+	    _palette_h,
+	    _color_panel,
+	    _color_border
+	);
 
     // === TILESET SELECTOR ===
+
     scrEditorAssetBrowserDrawTilesetSelector(
         _x,
         _tileset_w,
@@ -142,6 +262,7 @@ function scrEditorAssetBrowserDrawBuild()
     );
 
     // === TILE LAYERS ===
+
     scrEditorAssetBrowserDrawTileLayers(
         _layers_x,
         _layers_w,
@@ -155,6 +276,7 @@ function scrEditorAssetBrowserDrawBuild()
     );
 
     // === ВОССТАНОВЛЕНИЕ НАСТРОЕК ===
+
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     draw_set_color(c_white);

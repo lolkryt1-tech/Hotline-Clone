@@ -15,6 +15,7 @@ function scrEditorAssetBrowserHandleLayers(
     if (_browser.active_tab != "BUILD") return;
 
     // === ПЕРЕИМЕНОВАНИЕ ===
+
     if (rename_active)
     {
         if (keyboard_check_pressed(vk_enter))
@@ -46,8 +47,8 @@ function scrEditorAssetBrowserHandleLayers(
     }
 
     // === РАЗМЕРЫ НИЖНЕЙ ПАНЕЛИ ===
-    var _bottom_y = window_y + window_height - 112;
 
+    var _bottom_y = window_y + window_height - 112;
     var _tileset_w = (window_width - 24) * 0.38;
 
     var _layers_x = window_x + 12 + _tileset_w + 10;
@@ -55,6 +56,7 @@ function scrEditorAssetBrowserHandleLayers(
     var _layers_w = (window_width - 24) - _tileset_w - 10;
 
     // === РАЗМЕРЫ СПИСКА ===
+
     var _layers_list_y = _layers_y + 18;
     var _layers_list_h = 78;
 
@@ -83,6 +85,7 @@ function scrEditorAssetBrowserHandleLayers(
     }
 
     // === ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ ===
+
     if (delete_confirm_active)
     {
         var _dialog_w = 220;
@@ -99,7 +102,6 @@ function scrEditorAssetBrowserHandleLayers(
 
         if (_left_pressed)
         {
-            // DELETE
             if (_mouse_x >= _dialog_x + 24
             && _mouse_x <= _dialog_x + 104
             && _mouse_y >= _dialog_y + 34
@@ -114,7 +116,6 @@ function scrEditorAssetBrowserHandleLayers(
                 return;
             }
 
-            // CANCEL
             if (_mouse_x >= _dialog_x + 116
             && _mouse_x <= _dialog_x + 196
             && _mouse_y >= _dialog_y + 34
@@ -130,6 +131,7 @@ function scrEditorAssetBrowserHandleLayers(
     }
 
     // === УДАЛЕНИЕ АКТИВНОГО СЛОЯ ===
+
     var _delete_y1 = _layers_y - 2;
     var _delete_y2 = _layers_y + 15;
 
@@ -151,13 +153,13 @@ function scrEditorAssetBrowserHandleLayers(
     }
 
     // === ПЕРЕМЕЩЕНИЕ АКТИВНОГО СЛОЯ СТРЕЛКАМИ ===
+
     var _move_y = _layers_y - 2;
     var _move_y_end = _layers_y + 15;
 
     if (_left_pressed
     && _mouse_y >= _move_y && _mouse_y <= _move_y_end)
     {
-        // UP
         if (_mouse_x >= _layers_x + _layers_w - 58
         && _mouse_x <= _layers_x + _layers_w - 42)
         {
@@ -169,7 +171,6 @@ function scrEditorAssetBrowserHandleLayers(
             return;
         }
 
-        // DOWN
         if (_mouse_x >= _layers_x + _layers_w - 38
         && _mouse_x <= _layers_x + _layers_w - 22)
         {
@@ -184,13 +185,14 @@ function scrEditorAssetBrowserHandleLayers(
     }
 
     // === ОБЛАСТЬ СПИСКА СЛОЁВ ===
+
     var _mouse_over_layers =
         _mouse_x >= _layers_x && _mouse_x <= _scrollbar_x
         && _mouse_y >= _layers_list_y
         && _mouse_y <= _layers_list_y + _layers_list_h;
 
     // === ПРОКРУТКА СПИСКА ===
-    // Колёсико работает и во время перетаскивания слоя
+
     if (_wheel != 0 && _mouse_over_layers)
     {
         layers_scroll = clamp(
@@ -201,6 +203,7 @@ function scrEditorAssetBrowserHandleLayers(
     }
 
     // === НАЧАЛО ПЕРЕТАСКИВАНИЯ ПОЛЗУНКА ===
+
     if (_left_pressed && _max_scroll > 0
     && _mouse_x >= _scrollbar_x
     && _mouse_x <= _scrollbar_x + _scrollbar_w
@@ -212,6 +215,7 @@ function scrEditorAssetBrowserHandleLayers(
     }
 
     // === ПЕРЕТАСКИВАНИЕ ПОЛЗУНКА ===
+
     if (layers_scroll_dragging && _left_down && _max_scroll > 0)
     {
         var _new_thumb_y = clamp(
@@ -231,6 +235,7 @@ function scrEditorAssetBrowserHandleLayers(
         layers_scroll_dragging = false;
 
     // === НАЖАТИЕ НА СТРОКУ СЛОЯ ===
+
     if (_left_pressed
     && _mouse_x >= _layers_x
     && _mouse_x <= _scrollbar_x
@@ -247,13 +252,11 @@ function scrEditorAssetBrowserHandleLayers(
 
             if (_mouse_x >= _icon_x)
             {
-                // === LOCK ===
                 tile_layers[_row_index].locked = !tile_layers[_row_index].locked;
                 last_layer_click = -1;
             }
             else if (_mouse_x >= _icon_x - 24)
             {
-                // === VISIBILITY ===
                 tile_layers[_row_index].visible = !tile_layers[_row_index].visible;
 
                 var _visible = tile_layers[_row_index].visible;
@@ -273,7 +276,6 @@ function scrEditorAssetBrowserHandleLayers(
             }
             else
             {
-                // === КАНДИДАТ НА ПЕРЕТАСКИВАНИЕ ===
                 layer_drag_candidate = _row_index;
                 layer_drag_start_x = _mouse_x;
                 layer_drag_start_y = _mouse_y;
@@ -286,10 +288,10 @@ function scrEditorAssetBrowserHandleLayers(
     }
 
     // === ОБРАБОТКА ПЕРЕТАСКИВАНИЯ ===
+
     if (layer_drag_candidate >= 0
     && layer_drag_candidate < array_length(tile_layers))
     {
-        // Начинаем Drag только после движения мыши
         if (_left_down && !layer_dragging)
         {
             var _drag_distance = point_distance(
@@ -312,6 +314,7 @@ function scrEditorAssetBrowserHandleLayers(
             layer_drag_mouse_y = _mouse_y;
 
             // === АВТОПРОКРУТКА У КРАЁВ СПИСКА ===
+
             var _edge_size = 12;
 
             if (_mouse_x >= _layers_x && _mouse_x <= _scrollbar_x)
@@ -337,6 +340,7 @@ function scrEditorAssetBrowserHandleLayers(
             );
 
             // === ВЫЧИСЛЯЕМ ПОЗИЦИЮ ВСТАВКИ ===
+
             layer_drag_target = -1;
 
             if (_mouse_x >= _layers_x && _mouse_x <= _scrollbar_x
@@ -359,7 +363,6 @@ function scrEditorAssetBrowserHandleLayers(
                     _insert_index += 1;
                 }
 
-                // Переводим позицию вставки в конечный индекс
                 var _source_index = layer_drag_candidate;
 
                 if (_insert_index > _source_index)
@@ -376,6 +379,7 @@ function scrEditorAssetBrowserHandleLayers(
         }
 
         // === ЗАВЕРШЕНИЕ ПЕРЕТАСКИВАНИЯ ===
+
         if (_left_released)
         {
             if (layer_dragging
@@ -384,7 +388,6 @@ function scrEditorAssetBrowserHandleLayers(
             {
                 var _target = layer_drag_target;
 
-                // Перемещаем слой через соседние позиции
                 while (active_layer != _target)
                 {
                     if (active_layer < _target)
@@ -406,6 +409,7 @@ function scrEditorAssetBrowserHandleLayers(
             else if (!layer_dragging)
             {
                 // === ОБЫЧНЫЙ КЛИК / ДВОЙНОЙ КЛИК ===
+
                 var _clicked_index = layer_drag_candidate;
 
                 active_layer = _clicked_index;
@@ -442,6 +446,7 @@ function scrEditorAssetBrowserHandleLayers(
     }
 
     // === ДОБАВЛЕНИЕ СЛОЯ ===
+
     if (_left_pressed
     && _mouse_x >= _layers_x + _layers_w - 18
     && _mouse_x <= _layers_x + _layers_w
@@ -463,65 +468,60 @@ function scrEditorAssetBrowserHandleLayers(
 
             var _base_depth = -101 - _new_index * 4;
 
-            // FLOOR
-            var _floor_layer = layer_create(
-                _base_depth,
-                "Editor_TL" + string(_new_index + 1) + "_Floors"
-            );
+            // === ВЫДАЁМ ЛОКАЛЬНЫЙ UID ===
 
-            var _floor_map = layer_tilemap_create(
-                _floor_layer,
-                _floor_origin_x,
-                _floor_origin_y,
-                tlFloors,
-                _map_width,
-                _map_height
-            );
+            var _new_layer_uid = next_layer_uid;
+            next_layer_uid += 1;
 
-            // TILES
-            var _tiles_layer = layer_create(
-                _base_depth - 1,
-                "Editor_TL" + string(_new_index + 1) + "_Tiles"
-            );
+            // === СОЗДАНИЕ TILEMAP ИЗ РЕЕСТРА TILESET ===
 
-            var _tiles_map = layer_tilemap_create(
-                _tiles_layer,
-                _floor_origin_x,
-                _floor_origin_y,
-                tlTiles,
-                _map_width,
-                _map_height
-            );
+            var _definition_count = array_length(tileset_definitions);
+            var _new_tilemaps = array_create(_definition_count);
 
-            // RUGS
-            var _rugs_layer = layer_create(
-                _base_depth - 2,
-                "Editor_TL" + string(_new_index + 1) + "_Rugs"
-            );
+            for (var i = 0; i < _definition_count; i++)
+            {
+                var _definition = tileset_definitions[i];
 
-            var _rugs_map = layer_tilemap_create(
-                _rugs_layer,
-                _floor_origin_x,
-                _floor_origin_y,
-                tlRugs,
-                _map_width,
-                _map_height
-            );
+                var _tileset_name = tileset_get_name(_definition.tileset);
+                var _layer_depth = _base_depth + _definition.depth_offset;
 
-            // СОХРАНЯЕМ TILEMAP В ЛОГИЧЕСКОМ СЛОЕ
+                var _editor_layer = layer_create(
+                    _layer_depth,
+                    "Editor_TL" + string(_new_index + 1) + "_" + _tileset_name
+                );
+
+                var _tilemap = layer_tilemap_create(
+                    _editor_layer,
+                    _floor_origin_x,
+                    _floor_origin_y,
+                    _definition.tileset,
+                    _map_width,
+                    _map_height
+                );
+
+                _new_tilemaps[_definition.tilemap_order] = {
+                    tileset: _definition.tileset,
+                    layer_id: _editor_layer,
+                    tilemap_id: _tilemap
+                };
+            }
+
+            // === СОХРАНЯЕМ ЛОГИЧЕСКИЙ СЛОЙ ===
+
             array_push(tile_layers, {
+                uid: _new_layer_uid,
                 name: "Tile Layer " + string(_new_index + 1),
                 visible: true,
                 locked: false,
-                tilemaps: [
-                    { tileset: tlFloors, layer_id: _floor_layer, tilemap_id: _floor_map },
-                    { tileset: tlTiles, layer_id: _tiles_layer, tilemap_id: _tiles_map },
-                    { tileset: tlRugs, layer_id: _rugs_layer, tilemap_id: _rugs_map }
-                ]
+                tilemaps: _new_tilemaps
             });
 
             active_layer = _new_index;
-            layers_scroll = max(_new_index - layers_visible_count + 1, 0);
+
+            layers_scroll = max(
+                _new_index - layers_visible_count + 1,
+                0
+            );
         }
     }
 }

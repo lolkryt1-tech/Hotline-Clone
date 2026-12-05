@@ -10,7 +10,6 @@ floor_height = 1600;
 floor_x = 0;
 floor_y = 0;
 
-
 // === КАМЕРА ===
 
 // Базовая ширина области обзора
@@ -102,3 +101,12 @@ rectangle_preview_cells = [];
 tile_history_active = false;
 tile_history_layer = -1;
 tile_history_cells = [];
+rectangle_preview_lookup = -1;
+tile_history_lookup = -1;
+
+// === ГРАНИЦЫ ПРЕДЫДУЩЕГО ПРЕДПРОСМОТРА ===
+
+rectangle_preview_min_x = -1;
+rectangle_preview_max_x = -1;
+rectangle_preview_min_y = -1;
+rectangle_preview_max_y = -1;

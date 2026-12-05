@@ -1,4 +1,3 @@
-
 /// @function scrEditorAssetBrowserDrawToolTooltip()
 /// @description Отрисовка подсказок инструментов.
 
@@ -7,7 +6,21 @@ function scrEditorAssetBrowserDrawToolTooltip()
     if (tooltip_target == "" || tooltip_timer < tooltip_delay) return;
 
     var _text = "PENCIL (D)";
-    if (tooltip_target == "RECTANGLE") _text = "RECTANGLE (R)";
+
+    if (tooltip_target == "RECTANGLE")
+        _text = "RECTANGLE (R)";
+
+    else if (tooltip_target == "FLIP")
+    _text = "FLIP (Y)";
+
+	else if (tooltip_target == "MIRROR")
+	    _text = "MIRROR (X)";
+
+	else if (tooltip_target == "ROTATE")
+	    _text = "ROTATE (Z) - " + string(tile_transform_rotation) + "°";
+
+	else if (tooltip_target == "RESET")
+	    _text = "RESET (C)";
 
     var _mouse_x = device_mouse_x_to_gui(0);
     var _mouse_y = device_mouse_y_to_gui(0);

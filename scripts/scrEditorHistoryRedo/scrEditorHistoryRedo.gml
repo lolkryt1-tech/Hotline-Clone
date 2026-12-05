@@ -1,11 +1,13 @@
+
 /// @function scrEditorHistoryRedo()
-/// @description Повторяет последнее отменённое действие.
+/// @description Повторяет следующее действие локальной истории активного этажа.
 
 function scrEditorHistoryRedo()
 {
     var _editor = instance_find(objLevelEditor, 0);
 
-    if (_editor == noone) return false;
+    if (_editor == noone)
+        return false;
 
     var _history = _editor.editor_history;
 
@@ -14,23 +16,18 @@ function scrEditorHistoryRedo()
 
     var _action = _history.actions[_history.position];
 
-    // === ПОИСК ОБРАБОТЧИКА ===
-
     for (var i = 0; i < array_length(_history.handlers); i++)
     {
         var _handler = _history.handlers[i];
 
-        if (_handler.type != _action.type) continue;
-
-        var _success = _handler.redo(_action.data);
-
-        if (_success)
+        if (_handler.type == _action.type)
         {
-            _history.position++;
+            if (!_handler.redo(_action.data))
+                return false;
+
+            _history.position += 1;
             return true;
         }
-
-        return false;
     }
 
     return false;

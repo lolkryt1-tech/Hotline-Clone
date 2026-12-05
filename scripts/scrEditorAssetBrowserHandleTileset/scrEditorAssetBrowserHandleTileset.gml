@@ -1,3 +1,4 @@
+
 /// @function scrEditorAssetBrowserHandleTileset()
 /// @description Обрабатывает выбор тайлов, прокрутку и перемещение Tile Set.
 
@@ -133,12 +134,15 @@ function scrEditorAssetBrowserHandleTileset(
 
         if (_mouse_x >= _tileset_x && _mouse_x <= _tileset_x + _tileset_w
         && _option_index >= 0
-        && _option_index < array_length(tileset_names))
+        && _option_index < array_length(tileset_definitions))
         {
             // === ВЫБОР TILESET ===
+
+            var _definition = tileset_definitions[_option_index];
+
             selected_tileset_index = _option_index;
-            selected_tileset = tileset_names[selected_tileset_index];
-            selected_tileset_sprite = tileset_sprite_ids[selected_tileset_index];
+            selected_tileset = tileset_get_name(_definition.tileset);
+            selected_tileset_sprite = _definition.sprite;
 
             tileset_scroll_x = 0;
             tileset_scroll_y = 0;
@@ -151,7 +155,7 @@ function scrEditorAssetBrowserHandleTileset(
             selected_tile_y = -1;
             selected_tile_index = -1;
 
-            tileset_index = tileset_ids[selected_tileset_index];
+            tileset_index = _definition.tileset;
             tileset_info = tileset_get_info(tileset_index);
 
             tileset_dropdown_open = false;

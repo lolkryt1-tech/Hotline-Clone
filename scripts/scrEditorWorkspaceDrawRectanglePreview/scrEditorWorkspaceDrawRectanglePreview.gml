@@ -47,10 +47,25 @@ function scrEditorWorkspaceDrawRectanglePreview()
     _min_y = clamp(_min_y, 0, _rows - 1);
     _max_y = clamp(_max_y, 0, _rows - 1);
 
-    // === ИСТОЧНИК ТАЙЛА ===
+    
+    // === TILE DATA ===
 
-    var _source_x = _browser.selected_tile_x * _tile_w;
-    var _source_y = (_browser.selected_tile_y + 1) * _tile_h;
+    var _definition = _browser.tileset_definitions[
+        _browser.selected_tileset_index
+    ];
+
+    var _columns = floor(sprite_get_width(_sprite) / _tile_w);
+
+    if (_columns <= 0) return;
+
+    var _tile_index = _browser.selected_tile_index + _columns;
+
+    var _tile_data = tile_set_index(0, _tile_index);
+
+    _tile_data = scrEditorAssetBrowserApplyTileTransforms(
+        _tile_data,
+        _browser
+    );
 
     // === ОТРИСОВКА ТАЙЛОВ ===
 
@@ -61,22 +76,16 @@ function scrEditorWorkspaceDrawRectanglePreview()
             var _draw_x = floor_x + _x * grid_cell_size;
             var _draw_y = floor_y + _y * grid_cell_size;
 
-            draw_sprite_part_ext(
-                _sprite,
+            draw_tile(
+                _definition.tileset,
+                _tile_data,
                 0,
-                _source_x,
-                _source_y,
-                _tile_w,
-                _tile_h,
                 _draw_x,
-                _draw_y,
-                1,
-                1,
-                c_white,
-                1
+                _draw_y
             );
         }
     }
+
 
     // === ГРАНИЦА ВЫДЕЛЕНИЯ ===
 

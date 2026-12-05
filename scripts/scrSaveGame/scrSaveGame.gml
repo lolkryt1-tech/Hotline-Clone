@@ -448,7 +448,7 @@ function scrLoadGame(_is_room_transition, _is_quick_load = false)
 	    objEffector.fade_darkness = 1;
 	}
 	
-	objFloorTranslator.is_unlocked = false;
+	if (instance_exists(objFloorTranslator)) { objFloorTranslator.is_unlocked = false; }
 	
 	var _tagged_objects = tag_get_asset_ids("Weapon", asset_object);
 	for (var i = 0; i < array_length(_tagged_objects); i++) 

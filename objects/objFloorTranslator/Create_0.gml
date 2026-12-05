@@ -5,6 +5,7 @@ trigger_unlock = true;
 image_speed = 0;
 image_index = 0;
 depth = - 15000;
+image_alpha = 0;
 
 hover_timer = 0;
 
@@ -15,8 +16,6 @@ target_Px = 0;
 target_Py = 0;
 target_Ex = 0;
 target_Ey = 0;
-
-image_alpha = 0;
 
 // Техническая задержка в 1 кадр для правильной инициализации objFloorClear
 trigger_delay = 1;
@@ -32,3 +31,10 @@ gui_icon_angle = 0;
 
 // ЗАТЕМНЕНИЕ ЭКРАНА
 transition_started = false;
+
+
+
+// === РЕДАКТОР ===
+editor_mode = false;
+target_room_id = "lvl0";
+

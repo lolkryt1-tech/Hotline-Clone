@@ -1,6 +1,6 @@
 
 /// @function scrEditorHistoryTileOperationFinish()
-/// @description Завершает операцию и записывает реальные изменения в историю.
+/// @description Завершает операцию, записывает изменения в историю и освобождает поиск.
 
 function scrEditorHistoryTileOperationFinish()
 {
@@ -15,11 +15,18 @@ function scrEditorHistoryTileOperationFinish()
 
     var _layer_index = _workspace.tile_history_layer;
 
+    // === ПРОВЕРКА СЛОЯ ===
+
     if (_layer_index < 0 || _layer_index >= array_length(_browser.tile_layers))
     {
         _workspace.tile_history_active = false;
         _workspace.tile_history_layer = -1;
         _workspace.tile_history_cells = [];
+
+        if (ds_exists(_workspace.tile_history_lookup, ds_type_grid))
+            ds_grid_destroy(_workspace.tile_history_lookup);
+
+        _workspace.tile_history_lookup = -1;
 
         return false;
     }
@@ -82,10 +89,10 @@ function scrEditorHistoryTileOperationFinish()
     if (array_length(_before_cells) > 0)
     {
         _result = scrEditorHistoryPush("TILE_CELLS", {
-            layer_index: _layer_index,
-            before: _before_cells,
-            after: _after_cells
-        });
+		    layer_index: _layer_index,
+		    before: _before_cells,
+		    after: _after_cells
+		}, "FLOOR");
     }
 
     // === СБРОС ОПЕРАЦИИ ===
@@ -93,6 +100,11 @@ function scrEditorHistoryTileOperationFinish()
     _workspace.tile_history_active = false;
     _workspace.tile_history_layer = -1;
     _workspace.tile_history_cells = [];
+
+    if (ds_exists(_workspace.tile_history_lookup, ds_type_grid))
+        ds_grid_destroy(_workspace.tile_history_lookup);
+
+    _workspace.tile_history_lookup = -1;
 
     return _result;
 }

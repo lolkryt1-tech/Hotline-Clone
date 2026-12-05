@@ -1,75 +1,101 @@
-/// @function scrEditorAssetBrowserDeleteLayer(_index)
-/// @description Удаляет логический слой вместе со всеми тремя Tilemap.
 
-function scrEditorAssetBrowserDeleteLayer(_index)
+/// @function scrEditorAssetBrowserDeleteLayer(_index, _record_history)
+/// @description Удаляет логический слой вместе со всеми Tilemap и записывает операцию в историю.
+
+function scrEditorAssetBrowserDeleteLayer(_index, _record_history)
 {
-    var _count = array_length(tile_layers);
+    if (is_undefined(_record_history))
+        _record_history = true;
 
-    if (_index < 0 || _index >= _count) return;
+    var _browser = instance_find(objEditorAssetBrowser, 0);
 
-    // === УДАЛЯЕМ ТРИ ФИЗИЧЕСКИХ СЛОЯ ===
-    var _tilemaps = tile_layers[_index].tilemaps;
+    if (_browser == noone)
+        return false;
+
+    var _count = array_length(_browser.tile_layers);
+
+    if (_index < 0 || _index >= _count)
+        return false;
+
+    // === СОЗДАНИЕ СНИМКА И ЗАПИСЬ В ИСТОРИЮ ===
+
+    if (_record_history)
+    {
+        var _snapshot = scrEditorHistoryLayerCapture(_index);
+
+        if (is_undefined(_snapshot))
+            return false;
+
+        if (!scrEditorHistoryPush("LAYER_DELETE", _snapshot, "FLOOR"))
+            return false;
+    }
+
+    // === УДАЛЯЕМ ФИЗИЧЕСКИЕ СЛОИ ===
+
+    var _tilemaps = _browser.tile_layers[_index].tilemaps;
 
     for (var i = 0; i < array_length(_tilemaps); i++)
     {
         var _layer_id = _tilemaps[i].layer_id;
 
         if (layer_exists(_layer_id))
-        {
             layer_destroy(_layer_id);
-        }
     }
 
     // === УДАЛЯЕМ ЛОГИЧЕСКИЙ СЛОЙ ===
-    array_delete(tile_layers, _index, 1);
 
-    var _new_count = array_length(tile_layers);
+    array_delete(_browser.tile_layers, _index, 1);
+
+    var _new_count = array_length(_browser.tile_layers);
 
     // === ОБНОВЛЯЕМ АКТИВНЫЙ СЛОЙ ===
+
     if (_new_count <= 0)
     {
-        active_layer = -1;
-        layers_scroll = 0;
+        _browser.active_layer = -1;
+        _browser.layers_scroll = 0;
     }
     else
     {
-        active_layer = clamp(_index, 0, _new_count - 1);
+        _browser.active_layer = clamp(_index, 0, _new_count - 1);
 
-        layers_scroll = clamp(
-            layers_scroll,
+        _browser.layers_scroll = clamp(
+            _browser.layers_scroll,
             0,
-            max(_new_count - layers_visible_count, 0)
+            max(_new_count - _browser.layers_visible_count, 0)
         );
 
-        if (active_layer < layers_scroll)
+        if (_browser.active_layer < _browser.layers_scroll)
         {
-            layers_scroll = active_layer;
+            _browser.layers_scroll = _browser.active_layer;
         }
-        else if (active_layer >= layers_scroll + layers_visible_count)
+        else if (_browser.active_layer >= _browser.layers_scroll + _browser.layers_visible_count)
         {
-            layers_scroll = active_layer - layers_visible_count + 1;
+            _browser.layers_scroll = _browser.active_layer - _browser.layers_visible_count + 1;
         }
     }
 
     // === ОБНОВЛЯЕМ ГЛУБИНУ ОСТАВШИХСЯ СЛОЁВ ===
+
     for (var i = 0; i < _new_count; i++)
     {
         var _base_depth = -101 - i * 4;
-        var _remaining_tilemaps = tile_layers[i].tilemaps;
+        var _remaining_tilemaps = _browser.tile_layers[i].tilemaps;
 
         for (var j = 0; j < array_length(_remaining_tilemaps); j++)
         {
             var _remaining_layer_id = _remaining_tilemaps[j].layer_id;
 
             if (layer_exists(_remaining_layer_id))
-            {
                 layer_depth(_remaining_layer_id, _base_depth - j);
-            }
         }
     }
 
     // === СБРОС СОСТОЯНИЙ ===
-    last_layer_click = -1;
-    rename_active = false;
-    rename_layer_index = -1;
+
+    _browser.last_layer_click = -1;
+    _browser.rename_active = false;
+    _browser.rename_layer_index = -1;
+
+    return true;
 }
